@@ -12,7 +12,7 @@ export interface ParsedReceiptData {
   items: ReceiptLineItem[];
   confidence: 'high' | 'medium' | 'low';
 }
-
+// Step 2: OCR noise normalization, VietQR decoder & today date lock
 const TOTAL_KEYWORDS = [
   'tong cong thanh toan',
   'tong thanh toan',
