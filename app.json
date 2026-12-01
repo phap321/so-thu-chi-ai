@@ -1,25 +1,73 @@
 {
   "expo": {
-    "name": "quanliduanphanmem",
-    "slug": "quanliduanphanmem",
+    "name": "Sổ Thu Chi AI",
+    "slug": "so-thu-chi-ai",
+    "scheme": "sothuchiai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sothuchiai.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Cho phép ứng dụng sử dụng camera để quét trực tiếp hóa đơn và mã QR",
+        "NSPhotoLibraryUsageDescription": "Cho phép ứng dụng chọn ảnh hóa đơn từ thư viện ảnh"
+      }
     },
     "android": {
+      "package": "com.sothuchiai.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFF7ED",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cho phép ứng dụng sử dụng camera để quét trực tiếp hóa đơn và mã QR",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cho phép ứng dụng chọn ảnh hóa đơn từ thư viện ảnh",
+          "cameraPermission": "Cho phép ứng dụng chụp ảnh hóa đơn",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-file-system",
+        {
+          "supportsOpeningDocumentsInPlace": true,
+          "enableFileSharing": true
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
