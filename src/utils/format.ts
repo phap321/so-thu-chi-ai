@@ -55,6 +55,65 @@ export function formatDateViWithWeekday(iso: string): string {
   return `${dd}/${mm}/${yyyy} (${wd})`;
 }
 
+export function shiftISODate(iso: string, deltaDays: number): string {
+  const d = parseISODate(iso);
+  d.setDate(d.getDate() + deltaDays);
+  return toISODate(d);
+}
+
+export function getMonthKeyFromISO(iso: string): string {
+  return iso.slice(0, 7);
+}
+
+export function getCurrentMonthKey(): string {
+  return getMonthKeyFromISO(getTodayISO());
+}
+
+export function shiftMonthKey(monthKey: string, deltaMonths: number): string {
+  const [y, m] = monthKey.split('-').map(Number);
+  const d = new Date(y, m - 1 + deltaMonths, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function formatMonthRangeLabel(monthKey: string): string {
+  const [y, m] = monthKey.split('-').map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const mm = String(m).padStart(2, '0');
+  return `${mm}/${y} (01/${mm}–${String(lastDay).padStart(2, '0')}/${mm})`;
+}
+
+export function getMonthDaysMatrix(monthKey: string): {
+  iso: string;
+  day: number;
+  inCurrentMonth: boolean;
+  weekdayIndex: number; // 0 = Mon .. 6 = Sun
+}[] {
+  const [y, m] = monthKey.split('-').map(Number);
+  const firstDay = new Date(y, m - 1, 1);
+  const jsDay = firstDay.getDay(); // 0 = Sun, 1 = Mon ...
+  const mondayOffset = jsDay === 0 ? 6 : jsDay - 1;
+  const startDate = new Date(y, m - 1, 1 - mondayOffset);
+
+  const cells: {
+    iso: string;
+    day: number;
+    inCurrentMonth: boolean;
+    weekdayIndex: number;
+  }[] = [];
+
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(startDate);
+    d.setDate(startDate.getDate() + i);
+    cells.push({
+      iso: toISODate(d),
+      day: d.getDate(),
+      inCurrentMonth: d.getMonth() === m - 1 && d.getFullYear() === y,
+      weekdayIndex: i % 7,
+    });
+  }
+  return cells;
+}
+
 export function sanitizeAmountInput(text: string): number {
   const digits = text.replace(/[^\d]/g, '');
   if (!digits) return 0;
