@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+﻿import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import {
   Modal,
@@ -73,7 +73,7 @@ export default function ReportsScreen() {
         const cat = getCategoryById(catId);
         return {
           id: catId,
-          label: cat?.name ?? 'Khác',
+          label: cat?.name ?? 'KhÃ¡c',
           value,
           color: cat?.color ?? COLORS.textSecondary,
           percentage: activeTotal > 0 ? (value / activeTotal) * 100 : 0,
@@ -118,7 +118,7 @@ export default function ReportsScreen() {
                 periodMode === 'monthly' && styles.modeTextActive,
               ]}
             >
-              Hàng Tháng
+              HÃ ng ThÃ¡ng
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -134,7 +134,7 @@ export default function ReportsScreen() {
                 periodMode === 'yearly' && styles.modeTextActive,
               ]}
             >
-              Hàng Năm
+              HÃ ng NÄƒm
             </Text>
           </TouchableOpacity>
         </View>
@@ -142,6 +142,7 @@ export default function ReportsScreen() {
         <TouchableOpacity
           style={styles.circleBtn}
           onPress={() => setShowSearch(true)}
+          accessibilityLabel="Tìm kiếm giao dịch"
         >
           <Ionicons name="search" size={20} color={COLORS.textPrimary} />
         </TouchableOpacity>
@@ -155,7 +156,7 @@ export default function ReportsScreen() {
           label={
             periodMode === 'monthly'
               ? formatMonthRangeLabel(monthKey)
-              : `Năm ${year} (01/01–31/12)`
+              : `NÄƒm ${year} (01/01â€“31/12)`
           }
           onPrev={() =>
             periodMode === 'monthly'
@@ -173,13 +174,13 @@ export default function ReportsScreen() {
         <View style={styles.summaryGrid}>
           <View style={styles.summaryTopRow}>
             <View style={[styles.summaryBox, { flex: 1 }]}>
-              <Text style={styles.boxLabel}>Chi tiêu</Text>
+              <Text style={styles.boxLabel}>Chi tiÃªu</Text>
               <Text style={styles.boxExpense} numberOfLines={1}>
                 {formatSignedCurrency(totalExpense, 'expense')}
               </Text>
             </View>
             <View style={[styles.summaryBox, { flex: 1 }]}>
-              <Text style={styles.boxLabel}>Thu nhập</Text>
+              <Text style={styles.boxLabel}>Thu nháº­p</Text>
               <Text style={styles.boxIncome} numberOfLines={1}>
                 {formatSignedCurrency(totalIncome, 'income')}
               </Text>
@@ -199,7 +200,7 @@ export default function ReportsScreen() {
           </View>
         </View>
 
-        {/* Sub-tabs: Chi tiêu | Thu nhập */}
+        {/* Sub-tabs: Chi tiÃªu | Thu nháº­p */}
         <View style={styles.subTabs}>
           <TouchableOpacity
             style={[
@@ -214,7 +215,7 @@ export default function ReportsScreen() {
                 reportTab === 'expense' && styles.subTabTextActive,
               ]}
             >
-              Chi tiêu
+              Chi tiÃªu
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -230,7 +231,7 @@ export default function ReportsScreen() {
                 reportTab === 'income' && styles.subTabTextActive,
               ]}
             >
-              Thu nhập
+              Thu nháº­p
             </Text>
           </TouchableOpacity>
         </View>
@@ -240,8 +241,8 @@ export default function ReportsScreen() {
           slices={slices}
           emptyText={
             reportTab === 'expense'
-              ? 'Chưa có khoản chi'
-              : 'Chưa có khoản thu'
+              ? 'ChÆ°a cÃ³ khoáº£n chi'
+              : 'ChÆ°a cÃ³ khoáº£n thu'
           }
         />
 
@@ -292,8 +293,8 @@ export default function ReportsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
                 {drilldownCategoryId
-                  ? getCategoryById(drilldownCategoryId)?.name ?? 'Chi tiết'
-                  : 'Chi tiết'}
+                  ? getCategoryById(drilldownCategoryId)?.name ?? 'Chi tiáº¿t'
+                  : 'Chi tiáº¿t'}
               </Text>
               <TouchableOpacity onPress={() => setDrilldownCategoryId(null)}>
                 <Ionicons name="close" size={24} color={COLORS.textPrimary} />
@@ -531,3 +532,4 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
 });
+
