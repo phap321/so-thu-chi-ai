@@ -217,3 +217,4 @@ export function CategoryIcon({ icon, color, size = 26 }: Props) {
   }
 }
 
+
