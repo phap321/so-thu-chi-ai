@@ -5,6 +5,7 @@ import { getTodayISO } from '@/utils/format';
 import {
   classifyVietnameseCategory,
   parseReceiptQR,
+  parseVietnameseReceiptText,
 } from '@/utils/receiptParser';
 
 interface GeminiReceiptJson {
@@ -116,11 +117,90 @@ Hãy đọc ảnh hóa đơn / biên lai / chuyển khoản này (bao gồm hóa
   return JSON.parse(cleaned) as GeminiReceiptJson;
 }
 
+async function scanWithOcrSpace(
+  base64: string,
+  apiKey: string
+): Promise<string> {
+  if (!apiKey.trim()) return '';
+
+  const callEngine = async (language: string, engine: string) => {
+    const formBody = new URLSearchParams();
+    formBody.append('base64Image', `data:image/jpeg;base64,${base64}`);
+    formBody.append('language', language);
+    formBody.append('OCREngine', engine);
+    formBody.append('scale', 'true');
+    formBody.append('isTable', 'true');
+
+    const response = await fetch('https://api.ocr.space/parse/image', {
+      method: 'POST',
+      headers: {
+        apikey: apiKey.trim(),
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: formBody.toString(),
+    });
+
+    if (!response.ok) return '';
+    const json = await response.json();
+    if (json?.IsErroredOnProcessing || json?.error) return '';
+    return String(json?.ParsedResults?.[0]?.ParsedText ?? '').trim();
+  };
+
+  // Engine 1 supports Vietnamese ('vie'); Engine 2 supports Latin/numbers ('eng')
+  const vieText = await callEngine('vie', '1');
+  if (vieText.length > 5) return vieText;
+  return await callEngine('eng', '2');
+}
+
+async function tryNativeMlKit(uri: string): Promise<string | null> {
+  try {
+    // Optional native module when built via EAS / prebuild
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mlkit = require('@react-native-ml-kit/text-recognition');
+    if (mlkit?.default?.recognize) {
+      const result = await mlkit.default.recognize(uri);
+      return result?.text ?? null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function buildResultFromText(
+  rawText: string,
+  imageUri: string,
+  engineUsed: ScannedReceiptResult['engineUsed'],
+  qrData?: string
+): ScannedReceiptResult {
+  const qrParsed = qrData ? parseReceiptQR(qrData) : null;
+  const parsed = parseVietnameseReceiptText(rawText);
+  const amount = parsed.amount || qrParsed?.amount || 0;
+  const note = qrParsed?.note || parsed.note;
+
+  return {
+    imageUri,
+    amount,
+    candidateAmounts: parsed.candidateAmounts,
+    date: getTodayISO(),
+    merchant: '',
+    note,
+    suggestedCategoryId:
+      parsed.suggestedCategoryId || qrParsed?.suggestedCategoryId || 'food',
+    suggestedType: parsed.suggestedType,
+    items: parsed.items,
+    rawText,
+    qrData,
+    engineUsed,
+    confidence: parsed.confidence,
+  };
+}
+
 export async function scanReceiptImage(
   rawImageUri: string,
   settings: ScanSettings,
   qrData?: string,
-  _localOcrFn?: (base64Jpeg: string) => Promise<string>
+  localOcrFn?: (base64Jpeg: string) => Promise<string>
 ): Promise<ScannedReceiptResult> {
   const prepared = await prepareImageForOcr(rawImageUri);
   const qrParsed = qrData ? parseReceiptQR(qrData) : null;
@@ -175,7 +255,45 @@ export async function scanReceiptImage(
     }
   }
 
-  // Fallback mặc định trước khi bổ sung chuỗi OCR.space / ML Kit / Tesseract ở commit sau
+  // 2. Native ML Kit if available in standalone APK/IPA build
+  const mlText = await tryNativeMlKit(prepared.uri);
+  if (mlText && mlText.trim().length > 0) {
+    return buildResultFromText(mlText, prepared.uri, 'mlkit', qrData);
+  }
+
+  // 3. User-supplied OCR.space API key (if configured)
+  if (settings.ocrEngine === 'ocrspace' || settings.ocrSpaceApiKey.trim()) {
+    try {
+      const ocrText = await scanWithOcrSpace(
+        prepared.base64,
+        settings.ocrSpaceApiKey
+      );
+      if (ocrText.length > 0) {
+        return buildResultFromText(ocrText, prepared.uri, 'ocrspace', qrData);
+      }
+    } catch {
+      // Fall through to on-device Tesseract
+    }
+  }
+
+  // 4. Built-in On-Device WebView Tesseract (works out of the box with NO API key!)
+  if (localOcrFn && settings.ocrEngine !== 'offline') {
+    try {
+      const tesseractText = await localOcrFn(prepared.base64);
+      if (tesseractText && tesseractText.trim().length > 0) {
+        return buildResultFromText(
+          tesseractText,
+          prepared.uri,
+          'tesseract',
+          qrData
+        );
+      }
+    } catch {
+      // Fall through to QR/offline fallback
+    }
+  }
+
+  // 5. QR-only or Offline manual fallback
   return {
     imageUri: prepared.uri,
     amount: qrParsed?.amount ?? 0,
