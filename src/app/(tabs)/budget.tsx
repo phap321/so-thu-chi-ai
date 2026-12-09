@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+﻿import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -113,7 +113,7 @@ export default function BudgetScreen() {
 
           {showProgress ? (
             <View style={styles.remainingWrap}>
-              <Text style={styles.remainingLabel}>Còn lại: </Text>
+              <Text style={styles.remainingLabel}>CÃ²n láº¡i: </Text>
               <Text
                 style={[
                   styles.remainingValue,
@@ -127,7 +127,7 @@ export default function BudgetScreen() {
               </Text>
             </View>
           ) : (
-            <Text style={styles.unsetTop}>Chưa đặt</Text>
+            <Text style={styles.unsetTop}>ChÆ°a Ä‘áº·t</Text>
           )}
         </View>
 
@@ -152,13 +152,13 @@ export default function BudgetScreen() {
         {showProgress ? (
           <View style={styles.rowBottom}>
             <Text style={styles.bottomSub}>
-              Ngân sách{' '}
+              NgÃ¢n sÃ¡ch{' '}
               <Text style={styles.bottomSubValue}>
-                {hasBudget ? formatCurrency(budgetAmount) : 'Chưa đặt'}
+                {hasBudget ? formatCurrency(budgetAmount) : 'ChÆ°a Ä‘áº·t'}
               </Text>
             </Text>
             <Text style={styles.bottomSub}>
-              Chi tiêu{' '}
+              Chi tiÃªu{' '}
               <Text style={styles.bottomSubValue}>
                 {formatCurrency(spent)}
               </Text>
@@ -174,10 +174,10 @@ export default function BudgetScreen() {
       {/* Header matching screenshot 5 */}
       <View style={styles.header}>
         <ScanHeaderButton />
-        <Text style={styles.headerTitle}>Ngân sách</Text>
+        <Text style={styles.headerTitle}>NgÃ¢n sÃ¡ch</Text>
         <TouchableOpacity
           style={styles.circleBtn}
-          onPress={() => openEditor(TOTAL_BUDGET_ID, 'Tổng ngân sách')}
+          onPress={() => openEditor(TOTAL_BUDGET_ID, 'Tá»•ng ngÃ¢n sÃ¡ch')}
         >
           <Ionicons name="options-outline" size={20} color={COLORS.textPrimary} />
         </TouchableOpacity>
@@ -195,7 +195,7 @@ export default function BudgetScreen() {
 
         {renderBudgetRow(
           TOTAL_BUDGET_ID,
-          'Tổng ngân sách',
+          'Tá»•ng ngÃ¢n sÃ¡ch',
           totalSpent,
           totalBudget,
           COLORS.primary
@@ -220,21 +220,21 @@ export default function BudgetScreen() {
         >
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>
-              Đặt ngân sách: {editingTarget?.title}
+              Äáº·t ngÃ¢n sÃ¡ch: {editingTarget?.title}
             </Text>
             <Text style={styles.modalMonth}>
-              Tháng {monthKey.split('-').reverse().join('/')}
+              ThÃ¡ng {monthKey.split('-').reverse().join('/')}
             </Text>
             <View style={styles.inputWrap}>
               <TextInput
                 style={styles.input}
                 keyboardType="numeric"
                 value={budgetInput > 0 ? formatCurrency(budgetInput, false) : ''}
-                placeholder="Nhập hạn mức (VD: 5,000,000)"
+                placeholder="Nháº­p háº¡n má»©c (VD: 5,000,000)"
                 onChangeText={(txt) => setBudgetInput(sanitizeAmountInput(txt))}
                 autoFocus
               />
-              <Text style={styles.currency}>₫</Text>
+              <Text style={styles.currency}>â‚«</Text>
             </View>
 
             <View style={styles.quickPresets}>
@@ -254,7 +254,7 @@ export default function BudgetScreen() {
                 style={styles.cancelBtn}
                 onPress={() => setEditingTarget(null)}
               >
-                <Text style={styles.cancelText}>Hủy</Text>
+                <Text style={styles.cancelText}>Há»§y</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.clearBtn}
@@ -264,13 +264,13 @@ export default function BudgetScreen() {
                   setEditingTarget(null);
                 }}
               >
-                <Text style={styles.clearText}>Xóa mức</Text>
+                <Text style={styles.clearText}>XÃ³a má»©c</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.saveBtn}
                 onPress={handleSaveBudget}
               >
-                <Text style={styles.saveText}>Lưu</Text>
+                <Text style={styles.saveText}>LÆ°u</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -482,3 +482,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
+
