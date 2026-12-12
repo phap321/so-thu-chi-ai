@@ -1,18 +1,53 @@
-﻿# Sá»• Thu Chi AI (Android & iOS)
+# Sổ Thu Chi AI (Android & iOS)
 
-á»¨ng dá»¥ng quáº£n lÃ½ thu chi cÃ¡ nhÃ¢n há»— trá»£ **quÃ©t trá»±c tiáº¿p táº¥t cáº£ hÃ³a Ä‘Æ¡n báº±ng camera** trÃªn **Android** vÃ  **iOS**, xÃ¢y dá»±ng báº±ng **Expo (React Native + TypeScript + SQLite)**.
+Ứng dụng quản lý thu chi cá nhân hỗ trợ **quét trực tiếp tất cả hóa đơn bằng camera** trên **Android** và **iOS**, xây dựng bằng **Expo (React Native + TypeScript + SQLite)**.
 
-## TÃ­nh nÄƒng chÃ­nh
+## Tính năng chính
 
-- **Nháº­p vÃ o (`Nháº­p vÃ o`)**: Ghi nhanh `Tiá»n chi` / `Tiá»n thu` vá»›i 11 danh má»¥c chi tiÃªu, 6 danh má»¥c thu nháº­p, thÃªm/sá»­a danh má»¥c tÃ¹y chá»‰nh, nÃºt cá»™ng nhanh sá»‘ tiá»n vÃ  nÃºt má»Ÿ camera quÃ©t hÃ³a Ä‘Æ¡n.
-- **QuÃ©t hÃ³a Ä‘Æ¡n trá»±c tiáº¿p báº±ng Camera (`/scanner` & `/receipt-review`)**:
-  - Chá»¥p trá»±c tiáº¿p má»i loáº¡i hÃ³a Ä‘Æ¡n (hÃ³a Ä‘Æ¡n nhiá»‡t siÃªu thá»‹, quÃ¡n Äƒn, hÃ³a Ä‘Æ¡n Ä‘iá»‡n/nÆ°á»›c/viá»…n thÃ´ng, hÃ³a Ä‘Æ¡n viáº¿t tay, áº£nh chá»¥p Grab/ShopeeFood/chuyá»ƒn khoáº£n tá»« thÆ° viá»‡n).
-  - Tá»± Ä‘á»™ng nháº­n diá»‡n **mÃ£ QR** (VietQR / hÃ³a Ä‘Æ¡n Ä‘iá»‡n tá»­) song song vá»›i OCR.
-  - Há»— trá»£ Ä‘a Ä‘á»™ng cÆ¡ nháº­n diá»‡n: **Gemini Vision AI** (tÃ¹y chá»n API Key), **Cloud OCR Tiáº¿ng Viá»‡t** (OCR.space máº·c Ä‘á»‹nh khÃ´ng cáº§n cáº¥u hÃ¬nh), **ML Kit Offline** (khi build báº£n native), vÃ  bá»™ phÃ¢n tÃ­ch vÄƒn báº£n tiáº¿ng Viá»‡t thÃ´ng minh.
-  - LÆ°u kÃ¨m áº£nh hÃ³a Ä‘Æ¡n gá»‘c trÃªn mÃ¡y.
-- **Lá»‹ch (`Lá»‹ch`)**: Lá»‹ch thÃ¡ng hiá»ƒn thá»‹ tá»•ng thu/chi tá»«ng ngÃ y, xem nhanh giao dá»‹ch theo ngÃ y.
-- **BÃ¡o cÃ¡o (`BÃ¡o cÃ¡o`)**: Thá»‘ng kÃª theo **HÃ ng ThÃ¡ng** / **HÃ ng NÄƒm**, biá»ƒu Ä‘á»“ Donut trá»±c quan cho `Chi tiÃªu` vÃ  `Thu nháº­p`, xem chi tiáº¿t tá»«ng danh má»¥c.
-- **NgÃ¢n sÃ¡ch (`NgÃ¢n sÃ¡ch`)**: Theo dÃµi `Tá»•ng ngÃ¢n sÃ¡ch` vÃ  háº¡n má»©c chi tiÃªu tá»«ng danh má»¥c vá»›i thanh tiáº¿n trÃ¬nh trá»±c quan.
-- **KhÃ¡c (`KhÃ¡c`)**: CÃ i Ä‘áº·t Ä‘á»™ng cÆ¡ quÃ©t OCR/AI, dÃ¡n tin nháº¯n ngÃ¢n hÃ ng/text hÃ³a Ä‘Æ¡n, kho áº£nh hÃ³a Ä‘Æ¡n, xuáº¥t file CSV, táº¡o dá»¯ liá»‡u máº«u.
+- **Nhập vào (`Nhập vào`)**: Ghi nhanh `Tiền chi` / `Tiền thu` với 11 danh mục chi tiêu, 6 danh mục thu nhập, thêm/sửa danh mục tùy chỉnh, nút cộng nhanh số tiền và nút mở camera quét hóa đơn.
+- **Quét hóa đơn trực tiếp bằng Camera (`/scanner` & `/receipt-review`)**:
+  - Chụp trực tiếp mọi loại hóa đơn (hóa đơn nhiệt siêu thị, quán ăn, hóa đơn điện/nước/viễn thông, hóa đơn viết tay, ảnh chụp Grab/ShopeeFood/chuyển khoản từ thư viện).
+  - Tự động nhận diện **mã QR** (VietQR / hóa đơn điện tử) song song với OCR.
+  - Hỗ trợ đa động cơ nhận diện: **Gemini Vision AI** (tùy chọn API Key), **Cloud OCR Tiếng Việt** (OCR.space mặc định không cần cấu hình), **ML Kit Offline** (khi build bản native), và bộ phân tích văn bản tiếng Việt thông minh.
+  - Lưu kèm ảnh hóa đơn gốc trên máy.
+- **Lịch (`Lịch`)**: Lịch tháng hiển thị tổng thu/chi từng ngày, xem nhanh giao dịch theo ngày.
+- **Báo cáo (`Báo cáo`)**: Thống kê theo **Hàng Tháng** / **Hàng Năm**, biểu đồ Donut trực quan cho `Chi tiêu` và `Thu nhập`, xem chi tiết từng danh mục.
+- **Ngân sách (`Ngân sách`)**: Theo dõi `Tổng ngân sách` và hạn mức chi tiêu từng danh mục với thanh tiến trình trực quan.
+- **Khác (`Khác`)**: Cài đặt động cơ quét OCR/AI, dán tin nhắn ngân hàng/text hóa đơn, kho ảnh hóa đơn, xuất file CSV, tạo dữ liệu mẫu.
 
-## Cháº¡y thá»­ ngay trÃªn Ä‘iá»‡n thoáº¡i (Android & iOS)
+## Chạy thử ngay trên điện thoại (Android & iOS)
+
+1. Cài đặt **Expo Go** trên Google Play (Android) hoặc App Store (iOS).
+2. Chạy lệnh trên máy tính:
+   ```bash
+   npx expo start
+   ```
+3. Dùng Camera (iOS) hoặc Expo Go (Android) quét mã QR để mở ứng dụng trực tiếp.
+
+## Đóng gói file cài đặt lên Android (.apk) & iOS (.ipa)
+
+Cấu hình build đã được thiết lập sẵn trong `eas.json` và `app.json`.
+
+### 1. Đăng nhập Expo (EAS)
+```bash
+npx eas-cli@latest login
+```
+
+### 2. Tạo file cài đặt Android (`.apk`)
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
+Sau khi build xong trên cloud, tải file `.apk` về điện thoại Android và cài đặt trực tiếp.
+
+### 3. Tạo bản cài đặt iOS (`.ipa`)
+```bash
+npx eas-cli@latest build -p ios --profile preview
+```
+(Yêu cầu tài khoản Apple Developer để cài đặt trực tiếp trên iPhone hoặc phát hành qua TestFlight / App Store).
+
+## Kiểm tra mã nguồn
+
+```bash
+npx tsc --noEmit
+npx expo lint
+```
