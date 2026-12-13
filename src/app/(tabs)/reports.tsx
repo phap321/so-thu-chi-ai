@@ -1,4 +1,4 @@
-﻿import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import {
   Modal,
@@ -73,7 +73,7 @@ export default function ReportsScreen() {
         const cat = getCategoryById(catId);
         return {
           id: catId,
-          label: cat?.name ?? 'KhÃ¡c',
+          label: cat?.name ?? 'Khác',
           value,
           color: cat?.color ?? COLORS.textSecondary,
           percentage: activeTotal > 0 ? (value / activeTotal) * 100 : 0,
@@ -118,7 +118,7 @@ export default function ReportsScreen() {
                 periodMode === 'monthly' && styles.modeTextActive,
               ]}
             >
-              HÃ ng ThÃ¡ng
+              Hàng Tháng
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -134,7 +134,7 @@ export default function ReportsScreen() {
                 periodMode === 'yearly' && styles.modeTextActive,
               ]}
             >
-              HÃ ng NÄƒm
+              Hàng Năm
             </Text>
           </TouchableOpacity>
         </View>
@@ -156,7 +156,7 @@ export default function ReportsScreen() {
           label={
             periodMode === 'monthly'
               ? formatMonthRangeLabel(monthKey)
-              : `NÄƒm ${year} (01/01â€“31/12)`
+              : `Năm ${year} (01/01–31/12)`
           }
           onPrev={() =>
             periodMode === 'monthly'
@@ -174,13 +174,13 @@ export default function ReportsScreen() {
         <View style={styles.summaryGrid}>
           <View style={styles.summaryTopRow}>
             <View style={[styles.summaryBox, { flex: 1 }]}>
-              <Text style={styles.boxLabel}>Chi tiÃªu</Text>
+              <Text style={styles.boxLabel}>Chi tiêu</Text>
               <Text style={styles.boxExpense} numberOfLines={1}>
                 {formatSignedCurrency(totalExpense, 'expense')}
               </Text>
             </View>
             <View style={[styles.summaryBox, { flex: 1 }]}>
-              <Text style={styles.boxLabel}>Thu nháº­p</Text>
+              <Text style={styles.boxLabel}>Thu nhập</Text>
               <Text style={styles.boxIncome} numberOfLines={1}>
                 {formatSignedCurrency(totalIncome, 'income')}
               </Text>
@@ -200,7 +200,7 @@ export default function ReportsScreen() {
           </View>
         </View>
 
-        {/* Sub-tabs: Chi tiÃªu | Thu nháº­p */}
+        {/* Sub-tabs: Chi tiêu | Thu nhập */}
         <View style={styles.subTabs}>
           <TouchableOpacity
             style={[
@@ -215,7 +215,7 @@ export default function ReportsScreen() {
                 reportTab === 'expense' && styles.subTabTextActive,
               ]}
             >
-              Chi tiÃªu
+              Chi tiêu
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -231,7 +231,7 @@ export default function ReportsScreen() {
                 reportTab === 'income' && styles.subTabTextActive,
               ]}
             >
-              Thu nháº­p
+              Thu nhập
             </Text>
           </TouchableOpacity>
         </View>
@@ -241,8 +241,8 @@ export default function ReportsScreen() {
           slices={slices}
           emptyText={
             reportTab === 'expense'
-              ? 'ChÆ°a cÃ³ khoáº£n chi'
-              : 'ChÆ°a cÃ³ khoáº£n thu'
+              ? 'Chưa có khoản chi'
+              : 'Chưa có khoản thu'
           }
         />
 
@@ -293,8 +293,8 @@ export default function ReportsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
                 {drilldownCategoryId
-                  ? getCategoryById(drilldownCategoryId)?.name ?? 'Chi tiáº¿t'
-                  : 'Chi tiáº¿t'}
+                  ? getCategoryById(drilldownCategoryId)?.name ?? 'Chi tiết'
+                  : 'Chi tiết'}
               </Text>
               <TouchableOpacity onPress={() => setDrilldownCategoryId(null)}>
                 <Ionicons name="close" size={24} color={COLORS.textPrimary} />
@@ -532,4 +532,3 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
 });
-
