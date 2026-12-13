@@ -6,6 +6,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -15,6 +16,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CategoryIcon } from '@/components/CategoryIcon';
 import { COLORS } from '@/constants/theme';
 import { useFinance } from '@/context/FinanceContext';
 import { TransactionType } from '@/types/finance';
@@ -43,17 +45,27 @@ export default function ReceiptReviewScreen() {
   );
   const [amount, setAmount] = useState<number>(pendingScan?.amount ?? 0);
   const todayDate = getTodayISO();
+  const [categoryId, setCategoryId] = useState<string>(
+    pendingScan?.suggestedCategoryId ?? 'food'
+  );
   const [note, setNote] = useState<string>(pendingScan?.note ?? '');
+  const [showRawText, setShowRawText] = useState(false);
+  const [showFullPhoto, setShowFullPhoto] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const effectiveCategoryId = useMemo(() => {
-    const visible = categories.filter((c) => c.type === type);
-    const suggested = pendingScan?.suggestedCategoryId ?? 'food';
-    if (visible.some((c) => c.id === suggested)) return suggested;
-    return visible[0]?.id ?? '';
-  }, [categories, type, pendingScan?.suggestedCategoryId]);
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => c.type === type),
+    [categories, type]
+  );
 
-  const handleSave = async () => {
+  const effectiveCategoryId = useMemo(() => {
+    if (visibleCategories.some((c) => c.id === categoryId)) {
+      return categoryId;
+    }
+    return visibleCategories[0]?.id ?? '';
+  }, [visibleCategories, categoryId]);
+
+  const handleSave = async (scanAnother: boolean) => {
     if (amount <= 0) {
       Alert.alert(
         'Kiểm tra số tiền',
@@ -79,7 +91,11 @@ export default function ReceiptReviewScreen() {
         () => {}
       );
       setPendingScan(null);
-      router.replace('/(tabs)');
+      if (scanAnother) {
+        router.replace('/scanner');
+      } else {
+        router.replace('/(tabs)');
+      }
     } catch (e) {
       Alert.alert('Lỗi lưu giao dịch', String(e));
     } finally {
@@ -115,10 +131,15 @@ export default function ReceiptReviewScreen() {
           {/* Image Preview & OCR Badge */}
           <View style={styles.previewRow}>
             {pendingScan?.imageUri ? (
-              <Image
-                source={{ uri: pendingScan.imageUri }}
-                style={styles.receiptImg}
-              />
+              <TouchableOpacity onPress={() => setShowFullPhoto(true)}>
+                <Image
+                  source={{ uri: pendingScan.imageUri }}
+                  style={styles.receiptImg}
+                />
+                <View style={styles.zoomBadge}>
+                  <Ionicons name="expand-outline" size={14} color="#FFFFFF" />
+                </View>
+              </TouchableOpacity>
             ) : null}
 
             <View style={{ flex: 1, gap: 6 }}>
@@ -138,8 +159,23 @@ export default function ReceiptReviewScreen() {
                   Hãy chụp gần phần Tổng cộng và đủ sáng hơn.
                 </Text>
               )}
+
+              {pendingScan?.items && pendingScan.items.length > 0 ? (
+                <Text style={styles.itemsCount}>
+                  Đã nhận diện {pendingScan.items.length} món trên hóa đơn
+                </Text>
+              ) : null}
             </View>
           </View>
+
+          {amount === 0 ? (
+            <View style={styles.warnBanner}>
+              <Ionicons name="alert-circle-outline" size={18} color="#B45309" />
+              <Text style={styles.warnText}>
+                Chưa đọc được tổng tiền rõ nét. Hãy đưa camera gần phần Tổng cộng và đủ sáng hơn, hoặc bấm Chụp lại.
+              </Text>
+            </View>
+          ) : null}
 
           {/* Amount Input & Candidate Chips */}
           <View style={styles.amountCard}>
@@ -236,13 +272,65 @@ export default function ReceiptReviewScreen() {
               onChangeText={setNote}
             />
           </View>
+
+          {/* Category Grid */}
+          <Text style={styles.sectionTitle}>Danh mục (Tự động gợi ý)</Text>
+          <View style={styles.catGrid}>
+            {visibleCategories.map((cat) => {
+              const selected = cat.id === effectiveCategoryId;
+              return (
+                <TouchableOpacity
+                  key={cat.id}
+                  style={[styles.catCard, selected && styles.catCardSelected]}
+                  onPress={() => setCategoryId(cat.id)}
+                >
+                  <CategoryIcon icon={cat.icon} color={cat.color} size={23} />
+                  <Text style={styles.catName} numberOfLines={1}>
+                    {cat.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {/* Raw OCR text toggle */}
+          {pendingScan?.rawText ? (
+            <View style={styles.rawWrap}>
+              <TouchableOpacity
+                style={styles.rawToggle}
+                onPress={() => setShowRawText((v) => !v)}
+              >
+                <Text style={styles.rawToggleText}>
+                  {showRawText
+                    ? 'Ẩn văn bản quét được (OCR)'
+                    : 'Xem văn bản quét được (OCR)'}
+                </Text>
+                <Ionicons
+                  name={showRawText ? 'chevron-up' : 'chevron-down'}
+                  size={16}
+                  color={COLORS.textSecondary}
+                />
+              </TouchableOpacity>
+              {showRawText ? (
+                <Text style={styles.rawText}>{pendingScan.rawText}</Text>
+              ) : null}
+            </View>
+          ) : null}
         </ScrollView>
 
-        {/* Bottom Action Button */}
+        {/* Bottom Action Buttons */}
         <View style={styles.footer}>
           <TouchableOpacity
+            style={styles.secondaryBtn}
+            onPress={() => handleSave(true)}
+            disabled={saving}
+          >
+            <Ionicons name="camera-outline" size={18} color={COLORS.primary} />
+            <Text style={styles.secondaryBtnText}>Lưu & Quét tiếp</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={[styles.primaryBtn, saving && { opacity: 0.6 }]}
-            onPress={handleSave}
+            onPress={() => handleSave(false)}
             disabled={saving}
           >
             <Text style={styles.primaryBtnText}>
@@ -251,12 +339,33 @@ export default function ReceiptReviewScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+
+      <Modal visible={showFullPhoto} transparent animationType="fade">
+        <View style={styles.fullImgWrap}>
+          <TouchableOpacity
+            style={styles.closeFullBtn}
+            onPress={() => setShowFullPhoto(false)}
+          >
+            <Ionicons name="close-circle" size={36} color="#FFFFFF" />
+          </TouchableOpacity>
+          {pendingScan?.imageUri ? (
+            <Image
+              source={{ uri: pendingScan.imageUri }}
+              style={{ width: '94%', height: '80%' }}
+              resizeMode="contain"
+            />
+          ) : null}
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -266,9 +375,20 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.divider,
   },
-  headerTitle: { fontSize: 17, fontWeight: '700', color: COLORS.textPrimary },
-  rescanText: { fontSize: 14, fontWeight: '600', color: COLORS.primary },
-  scroll: { padding: 16, paddingBottom: 24 },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  rescanText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.primary,
+  },
+  scroll: {
+    padding: 16,
+    paddingBottom: 24,
+  },
   previewRow: {
     flexDirection: 'row',
     gap: 12,
@@ -281,6 +401,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: COLORS.surfaceSoft,
   },
+  zoomBadge: {
+    position: 'absolute',
+    bottom: 6,
+    right: 6,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 10,
+    padding: 4,
+  },
   engineBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -291,24 +419,68 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
   },
-  engineBadgeText: { fontSize: 12, fontWeight: '700', color: COLORS.primary },
-  detectedTitle: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary },
-  helperSub: { fontSize: 13, color: COLORS.textSecondary },
+  engineBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
+  detectedTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  warnBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FEF3C7',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  warnText: {
+    flex: 1,
+    fontSize: 12.5,
+    color: '#92400E',
+    lineHeight: 18,
+  },
+  helperSub: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+  },
+  itemsCount: {
+    fontSize: 12,
+    color: COLORS.success,
+    fontWeight: '600',
+  },
   amountCard: {
     backgroundColor: COLORS.cream,
     borderRadius: 16,
     padding: 14,
     marginBottom: 14,
   },
-  label: { fontSize: 12.5, fontWeight: '600', color: COLORS.textSecondary },
-  amountInputRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  label: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  amountInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
   amountInput: {
     flex: 1,
     fontSize: 28,
     fontWeight: '800',
     color: COLORS.textPrimary,
   },
-  currency: { fontSize: 20, fontWeight: '700', color: COLORS.textSecondary },
+  currency: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+  },
   candidatesWrap: {
     marginTop: 10,
     paddingTop: 10,
@@ -320,7 +492,11 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginBottom: 6,
   },
-  chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
   candidateChip: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
@@ -338,7 +514,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.textPrimary,
   },
-  candidateChipTextActive: { color: COLORS.primary },
+  candidateChipTextActive: {
+    color: COLORS.primary,
+  },
   typeToggle: {
     flexDirection: 'row',
     backgroundColor: COLORS.surfaceSoft,
@@ -347,10 +525,23 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 10,
   },
-  typeBtn: { paddingHorizontal: 22, paddingVertical: 7, borderRadius: 18 },
-  typeBtnActive: { backgroundColor: '#FFFFFF', elevation: 2 },
-  typeBtnText: { fontSize: 14, fontWeight: '600', color: COLORS.textSecondary },
-  typeBtnTextActive: { color: COLORS.primary },
+  typeBtn: {
+    paddingHorizontal: 22,
+    paddingVertical: 7,
+    borderRadius: 18,
+  },
+  typeBtnActive: {
+    backgroundColor: '#FFFFFF',
+    elevation: 2,
+  },
+  typeBtnText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  typeBtnTextActive: {
+    color: COLORS.primary,
+  },
   formRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -383,19 +574,108 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     paddingVertical: 4,
   },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginTop: 14,
+    marginBottom: 8,
+  },
+  catGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  catCard: {
+    width: '31.6%',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    gap: 4,
+  },
+  catCardSelected: {
+    borderColor: COLORS.primary,
+    borderWidth: 1.8,
+    backgroundColor: COLORS.primarySoft,
+  },
+  catName: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: COLORS.textPrimary,
+  },
+  rawWrap: {
+    marginTop: 16,
+    backgroundColor: COLORS.surfaceSoft,
+    borderRadius: 12,
+    padding: 12,
+  },
+  rawToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  rawToggleText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  rawText: {
+    marginTop: 8,
+    fontSize: 12,
+    color: COLORS.textPrimary,
+    lineHeight: 18,
+  },
   footer: {
+    flexDirection: 'row',
+    gap: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderTopWidth: 1,
     borderTopColor: COLORS.divider,
     backgroundColor: '#FFFFFF',
   },
+  secondaryBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    borderRadius: 24,
+    paddingVertical: 13,
+  },
+  secondaryBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.primary,
+  },
   primaryBtn: {
+    flex: 1.2,
     backgroundColor: COLORS.primary,
     borderRadius: 24,
     paddingVertical: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryBtnText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  primaryBtnText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  fullImgWrap: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.92)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  closeFullBtn: {
+    position: 'absolute',
+    top: 48,
+    right: 20,
+    zIndex: 10,
+  },
 });
